@@ -1,6 +1,6 @@
 # Multica Mobile (Android)
 
-Native Android client for Multica built with **Kotlin**, **Jetpack Compose**, **Material 3**, **OkHttp**, and **Kotlinx Serialization**, mirroring the feature set, API contract, WebSocket protocol, theme tokens, and localization of `apps/mobile/` (iOS).
+Native Android client for Multica built with **Kotlin**, **Jetpack Compose**, **Material 3**, **OkHttp**, and **Kotlinx Serialization**. This is the recommended Android app (Material UX, direct APK install / auto-update). It mirrors the feature set, API contract, WebSocket protocol, theme tokens, and localization of `apps/mobile/` (iOS Expo client).
 
 ## Tech Stack
 
