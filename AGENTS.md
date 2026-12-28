@@ -12,6 +12,7 @@ Multica is a task management platform where people and agents collaborate on iss
 ## Scope and On-Demand References
 
 - Before editing `apps/mobile/`, read [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md).
+- Before editing `apps/android/`, read [apps/android/AGENTS.md](apps/android/AGENTS.md).
 - For naming, i18n glossary, or Chinese UI/docs copy, read [conventions.mdx](apps/docs/content/docs/developers/conventions.mdx) and [conventions.zh.mdx](apps/docs/content/docs/developers/conventions.zh.mdx).
 - For layout-changing UI motion (overlays, expand/collapse, list rows, drag and drop, content switches, indicators, value feedback), read [packages/ui/docs/motion.md](packages/ui/docs/motion.md), reuse `@multica/ui` primitives + the 4-tier motion ladder (`100 / 150 / 200 / 260ms`, `ease-ui-out / ease-ui-in / ease-ui-spring`) enforced by `pnpm check:ui-motion`, and provide a GIF and `scripts/motion/capture.mjs` output for review. For internal PRs, keep both on the Multica issue.
 - To draw a missing icon in `@multica/ui/icons`, follow `.agents/skills/multica-icons/SKILL.md`.
@@ -33,7 +34,8 @@ Run from repo root (`make up`/`make down` manage worktree environments via `.env
 - `.github/` or `scripts/`: `pnpm test:scripts` (plus `bash scripts/<name>.test.sh` for edited shell scripts)
 - Go backend: `make test` (or `cd server && go test ./internal/migrations ./cmd/migrate` for migrations)
 - Combined: `make check`; E2E: `pnpm exec playwright test`
-- Mobile: `pnpm --filter @multica/mobile typecheck && pnpm --filter @multica/mobile lint && pnpm --filter @multica/mobile test`
+- Mobile (iOS / Expo): `pnpm --filter @multica/mobile typecheck && pnpm --filter @multica/mobile lint && pnpm --filter @multica/mobile test`
+- Android (Kotlin): `cd apps/android && ./gradlew :app:testDevDebugUnitTest`
 
 ## Non-Enforceable Invariants
 

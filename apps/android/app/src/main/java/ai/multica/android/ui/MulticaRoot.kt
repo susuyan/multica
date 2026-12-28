@@ -5,6 +5,8 @@ import ai.multica.android.data.AuthState
 import ai.multica.android.ui.auth.LoginScreen
 import ai.multica.android.ui.auth.VerifyScreen
 import ai.multica.android.ui.chat.ChatScreen
+import ai.multica.android.ui.components.FloatingTabBar
+import ai.multica.android.ui.components.FloatingTabItem
 import ai.multica.android.ui.components.LoadingState
 import ai.multica.android.ui.inbox.InboxScreen
 import ai.multica.android.ui.issues.IssueDetailScreen
@@ -24,18 +26,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChatBubble
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -123,52 +124,56 @@ fun MulticaRoot(container: AppContainer) {
                     var moreOpen by remember { mutableStateOf(false) }
                     val inboxUnread by session.inboxUnreadCount.collectAsState()
                     val chatUnread by session.chatUnreadCount.collectAsState()
+                    val inboxBadge = when {
+                        inboxUnread <= 0 -> null
+                        inboxUnread > 99 -> "99+"
+                        else -> inboxUnread.toString()
+                    }
+                    val chatBadge = when {
+                        chatUnread <= 0 -> null
+                        chatUnread > 99 -> "99+"
+                        else -> chatUnread.toString()
+                    }
+                    val tabsWithLabels = listOf(
+                        FloatingTabItem(
+                            id = "inbox",
+                            label = stringResource(R.string.tab_inbox),
+                            icon = Icons.Outlined.Inbox,
+                            selectedIcon = Icons.Filled.Inbox,
+                            badge = inboxBadge,
+                        ),
+                        FloatingTabItem(
+                            id = "my-issues",
+                            label = stringResource(R.string.tab_my_issues),
+                            icon = Icons.Outlined.Checklist,
+                            selectedIcon = Icons.Filled.Checklist,
+                        ),
+                        FloatingTabItem(
+                            id = "chat",
+                            label = stringResource(R.string.tab_chat),
+                            icon = Icons.Outlined.ChatBubbleOutline,
+                            selectedIcon = Icons.Filled.ChatBubble,
+                            badge = chatBadge,
+                        ),
+                        FloatingTabItem(
+                            id = "more",
+                            label = stringResource(R.string.tab_more),
+                            icon = Icons.Outlined.MoreHoriz,
+                            selectedIcon = Icons.Filled.MoreHoriz,
+                        ),
+                    )
                     NavHost(navController = nav, startDestination = Routes.MAIN) {
                         composable(Routes.MAIN) {
                             Scaffold(
+                                containerColor = MaterialTheme.colorScheme.background,
                                 bottomBar = {
-                                    NavigationBar(containerColor = MaterialTheme.colorScheme.background) {
-                                        NavigationBarItem(
-                                            selected = tab == "inbox",
-                                            onClick = { tab = "inbox" },
-                                            icon = {
-                                                BadgedBox(badge = {
-                                                    if (inboxUnread > 0) {
-                                                        Badge { Text(if (inboxUnread > 99) "99+" else inboxUnread.toString()) }
-                                                    }
-                                                }) {
-                                                    Icon(Icons.Outlined.Inbox, contentDescription = null)
-                                                }
-                                            },
-                                            label = { Text(stringResource(R.string.tab_inbox)) },
-                                        )
-                                        NavigationBarItem(
-                                            selected = tab == "my-issues",
-                                            onClick = { tab = "my-issues" },
-                                            icon = { Icon(Icons.Outlined.Checklist, contentDescription = null) },
-                                            label = { Text(stringResource(R.string.tab_my_issues)) },
-                                        )
-                                        NavigationBarItem(
-                                            selected = tab == "chat",
-                                            onClick = { tab = "chat" },
-                                            icon = {
-                                                BadgedBox(badge = {
-                                                    if (chatUnread > 0) {
-                                                        Badge { Text(if (chatUnread > 99) "99+" else chatUnread.toString()) }
-                                                    }
-                                                }) {
-                                                    Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null)
-                                                }
-                                            },
-                                            label = { Text(stringResource(R.string.tab_chat)) },
-                                        )
-                                        NavigationBarItem(
-                                            selected = false,
-                                            onClick = { moreOpen = true },
-                                            icon = { Icon(Icons.Outlined.MoreHoriz, contentDescription = null) },
-                                            label = { Text(stringResource(R.string.tab_more)) },
-                                        )
-                                    }
+                                    FloatingTabBar(
+                                        items = tabsWithLabels,
+                                        selectedId = tab,
+                                        onSelect = { id ->
+                                            if (id == "more") moreOpen = true else tab = id
+                                        },
+                                    )
                                 },
                             ) { padding ->
                                 when (tab) {
