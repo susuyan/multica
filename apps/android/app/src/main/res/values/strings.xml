@@ -93,4 +93,19 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+
+    <string name="settings_version">Version v%1$s (%2$d)</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You\'re up to date</string>
+    <string name="update_check_failed">Update check failed · Retry</string>
+    <string name="update_available_action">Update available: v%1$s</string>
+    <string name="update_available_title">Update available (v%1$s)</string>
+    <string name="update_available_default_notes">A new version of Multica is ready to install.</string>
+    <string name="update_download_now">Download &amp; Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading_title">Downloading v%1$s…</string>
+    <string name="update_ready_title">Ready to install</string>
+    <string name="update_ready_message">Multica v%1$s has been downloaded. Tap Install to continue.</string>
+    <string name="update_install">Install</string>
 </resources>

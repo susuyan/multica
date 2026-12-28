@@ -1,12 +1,14 @@
 package ai.multica.android.ui.more
 
 import ai.multica.android.AppContainer
+import ai.multica.android.BuildConfig
 import ai.multica.android.R
 import ai.multica.android.data.AuthState
 import ai.multica.android.data.ThemeMode
 import ai.multica.android.data.model.Agent
 import ai.multica.android.data.model.PinnedItem
 import ai.multica.android.data.model.Project
+import ai.multica.android.data.update.UpdateState
 import ai.multica.android.ui.components.EmptyState
 import ai.multica.android.ui.components.ErrorState
 import ai.multica.android.ui.components.HairlineCard
@@ -290,6 +292,36 @@ fun SettingsScreen(
                 FilterChip(selected = theme == ThemeMode.LIGHT, onClick = { scope.launch { session.setThemeMode(ThemeMode.LIGHT) } }, label = { Text(stringResource(R.string.theme_light)) })
                 FilterChip(selected = theme == ThemeMode.DARK, onClick = { scope.launch { session.setThemeMode(ThemeMode.DARK) } }, label = { Text(stringResource(R.string.theme_dark)) })
             }
+
+            val updateState by container.appUpdater.state.collectAsState()
+            Text(
+                text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(
+                onClick = {
+                    when (updateState) {
+                        is UpdateState.Available,
+                        is UpdateState.Downloading,
+                        is UpdateState.ReadyToInstall -> container.appUpdater.reopenDialog()
+                        else -> scope.launch { container.appUpdater.checkForUpdate(silent = false) }
+                    }
+                },
+                enabled = updateState !is UpdateState.Checking,
+            ) {
+                val label = when (val s = updateState) {
+                    UpdateState.Checking -> stringResource(R.string.update_checking)
+                    UpdateState.UpToDate -> stringResource(R.string.update_up_to_date)
+                    is UpdateState.Available -> stringResource(R.string.update_available_action, s.release.versionName)
+                    is UpdateState.Downloading -> stringResource(R.string.update_downloading_title, s.release.versionName)
+                    is UpdateState.ReadyToInstall -> stringResource(R.string.update_install)
+                    is UpdateState.Error -> stringResource(R.string.update_check_failed)
+                    UpdateState.Idle -> stringResource(R.string.update_check)
+                }
+                Text(label)
+            }
+
             TextButton(onClick = { scope.launch { session.logout() } }) {
                 Text(stringResource(R.string.action_sign_out), color = MaterialTheme.colorScheme.error)
             }

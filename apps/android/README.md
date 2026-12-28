@@ -45,3 +45,20 @@ cd apps/android
 # Install on a connected device or emulator
 ./gradlew :app:installProdDebug
 ```
+
+## Auto-Update & Release Pipeline
+
+The Android app checks GitHub Releases (`android-v*` tags on `BuildConfig.GITHUB_REPO`) silently on launch and manually from **Settings → Check for updates**, downloading the matching `.apk` and launching Android's package installer via `FileProvider`.
+
+`.github/workflows/android-release.yml` automatically:
+1. Runs `:app:testDevDebugUnitTest` on every PR and push touching `apps/android/**`.
+2. On push to `main`, push of an `android-v*` tag, or manual `workflow_dispatch`, increments `versionCode`, builds a signed Release APK, and publishes it to GitHub Releases.
+
+### Required GitHub Repository Secrets for Signed Releases
+
+- `ANDROID_KEYSTORE_BASE64`: Base64-encoded PKCS12/JKS keystore
+- `ANDROID_KEYSTORE_PASSWORD`: Keystore password
+- `ANDROID_KEY_ALIAS`: Signing key alias
+- `ANDROID_KEY_PASSWORD`: Signing key password
+- *(Optional)* `MULTICA_API_URL_PROD` / `MULTICA_WEB_URL_PROD`: Override production backend URLs baked into CI builds
+

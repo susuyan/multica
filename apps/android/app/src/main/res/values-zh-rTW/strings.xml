@@ -93,4 +93,19 @@
     <string name="theme_system">跟隨系統</string>
     <string name="theme_light">淺色</string>
     <string name="theme_dark">深色</string>
+
+    <string name="settings_version">目前版本 v%1$s (%2$d)</string>
+    <string name="update_check">檢查更新</string>
+    <string name="update_checking">正在檢查更新…</string>
+    <string name="update_up_to_date">已是最新版本</string>
+    <string name="update_check_failed">檢查更新失敗 · 點擊重試</string>
+    <string name="update_available_action">發現新版本 v%1$s</string>
+    <string name="update_available_title">發現新版本 v%1$s</string>
+    <string name="update_available_default_notes">偵測到新版本，點擊即可下載並安裝更新。</string>
+    <string name="update_download_now">立即下載安裝</string>
+    <string name="update_later">稍後</string>
+    <string name="update_downloading_title">正在下載 v%1$s…</string>
+    <string name="update_ready_title">下載完成</string>
+    <string name="update_ready_message">Multica v%1$s 已下載完成，點擊「安裝」繼續。</string>
+    <string name="update_install">安裝</string>
 </resources>

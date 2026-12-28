@@ -18,6 +18,7 @@ import ai.multica.android.ui.more.ProjectsScreen
 import ai.multica.android.ui.more.SettingsScreen
 import ai.multica.android.ui.search.SearchScreen
 import ai.multica.android.ui.theme.MulticaTheme
+import ai.multica.android.ui.update.AutoUpdateDialog
 import ai.multica.android.ui.workspace.SelectWorkspaceScreen
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +40,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,6 +86,11 @@ fun MulticaRoot(container: AppContainer) {
     val workspace by session.currentWorkspace.collectAsState()
 
     MulticaTheme(themeMode) {
+        LaunchedEffect(Unit) {
+            container.appUpdater.checkForUpdate(silent = true)
+        }
+        AutoUpdateDialog(container.appUpdater)
+
         val nav = rememberNavController()
         when (auth) {
             AuthState.Loading -> LoadingState()

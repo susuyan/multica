@@ -13,7 +13,21 @@ val localProps = Properties().apply {
 }
 
 fun resolveProp(key: String, default: String): String =
-    localProps.getProperty(key) ?: System.getenv(key) ?: default
+    (project.findProperty(key) as? String)
+        ?: localProps.getProperty(key)
+        ?: System.getenv(key)
+        ?: default
+
+val appVersionCode = resolveProp("versionCode", "1").toIntOrNull() ?: 1
+val appVersionName = resolveProp("versionName", "0.1.0")
+val githubRepo = resolveProp("MULTICA_GITHUB_REPO", "susuyan/multica")
+
+val releaseKeystorePath = resolveProp("ANDROID_KEYSTORE_PATH", "")
+val releaseKeystoreFile = releaseKeystorePath.takeIf { it.isNotBlank() }?.let { file(it) }
+val hasReleaseSigning = releaseKeystoreFile?.exists() == true &&
+    resolveProp("ANDROID_KEYSTORE_PASSWORD", "").isNotBlank() &&
+    resolveProp("ANDROID_KEY_ALIAS", "").isNotBlank() &&
+    resolveProp("ANDROID_KEY_PASSWORD", "").isNotBlank()
 
 android {
     namespace = "ai.multica.android"
@@ -23,10 +37,22 @@ android {
         applicationId = "ai.multica.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
+        buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = resolveProp("ANDROID_KEYSTORE_PASSWORD", "")
+                keyAlias = resolveProp("ANDROID_KEY_ALIAS", "")
+                keyPassword = resolveProp("ANDROID_KEY_PASSWORD", "")
+            }
+        }
     }
 
     flavorDimensions += "env"
@@ -58,6 +84,11 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
