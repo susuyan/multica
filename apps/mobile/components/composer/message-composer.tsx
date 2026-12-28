@@ -14,7 +14,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ActionSheetIOS, Alert, Keyboard, Pressable, TextInput, View } from "react-native";
+import { Alert, Keyboard, Pressable, TextInput, View } from "react-native";
+import { showActionSheetWithOptions } from "@/lib/action-sheet";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -318,7 +319,7 @@ export function MessageComposer({
   const showAlternate = useCallback(() => {
     if (!offersAlternate || !queueAction || !canSend) return;
     Haptics.selectionAsync().catch(() => {});
-    ActionSheetIOS.showActionSheetWithOptions(
+    showActionSheetWithOptions(
       {
         options: [
           alternateQueues ? queueAction.queueLabel : queueAction.steerLabel,

@@ -22,7 +22,6 @@ import { useCallback, useMemo, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   TextInput,
@@ -40,6 +39,7 @@ import { useUpdateIssue } from "@/data/mutations/issues";
 import { buildIssueTextUpdate } from "@/data/issue-edit";
 import { useWorkspaceStore } from "@/data/workspace-store";
 import { useT } from "@/lib/i18n";
+import { keyboardAvoidingBehavior } from "@/lib/keyboard-avoiding";
 import { useMentionInput } from "@/lib/use-mention-input";
 
 export default function EditIssue() {
@@ -149,7 +149,7 @@ export default function EditIssue() {
       <Stack.Screen options={{ headerLeft, headerRight }} />
       <KeyboardAvoidingView
         className="flex-1 bg-background"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={keyboardAvoidingBehavior()}
       >
         <ScrollView
           className="flex-1"

@@ -18,7 +18,7 @@ export default function ProjectLeadPickerRoute() {
   const wsId = useWorkspaceStore((s) => s.currentWorkspaceId);
   const { data: project } = useQuery(projectDetailOptions(wsId, id));
   const updateProject = useUpdateProject(id);
-  const query = useNativeSearchBar(t("picker.search_members_agents"), {
+  const { query, SearchHeader } = useNativeSearchBar(t("picker.search_members_agents"), {
     autoFocus: true,
   });
 
@@ -28,7 +28,9 @@ export default function ProjectLeadPickerRoute() {
       : null;
 
   return (
-    <ProjectLeadPickerBody
+    <>
+      <SearchHeader />
+      <ProjectLeadPickerBody
       value={value}
       query={query}
       onChange={(next) => {
@@ -40,5 +42,6 @@ export default function ProjectLeadPickerRoute() {
         router.back();
       }}
     />
+    </>
   );
 }

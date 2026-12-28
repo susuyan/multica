@@ -20,7 +20,6 @@ import {
   Alert,
   InteractionManager,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   TextInput,
@@ -43,6 +42,7 @@ import { useCreateProject } from "@/data/mutations/projects";
 import { useNewProjectDraftStore } from "@/data/stores/new-project-draft-store";
 import { useWorkspaceStore } from "@/data/workspace-store";
 import { useT } from "@/lib/i18n";
+import { keyboardAvoidingBehavior } from "@/lib/keyboard-avoiding";
 
 /**
  * Typed map of new-project picker route pathnames. Keeps `router.push` calls
@@ -181,7 +181,7 @@ export default function NewProject() {
       <Stack.Screen options={{ headerLeft, headerRight }} />
       <KeyboardAvoidingView
         className="flex-1 bg-background"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={keyboardAvoidingBehavior()}
       >
         <ScrollView
           className="flex-1"

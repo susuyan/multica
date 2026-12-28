@@ -5,7 +5,7 @@ These rules apply only to `apps/mobile/`, in addition to the [root instructions]
 ## Sharing and Dependencies
 
 - Mobile owns its UI, state, hooks, providers, API client, QueryClient, i18n, and build/release workflow, and pins Expo/React Native dependencies locally. Runtime imports from `@multica/core` are limited to pure utilities and platform-independent schemas through each module's own subpath (enforced by `eslint.config.js`); add missing subpaths to `packages/core/package.json`.
-- Install SDK-aligned native packages with `pnpm exec expo install <package>` from `apps/mobile/`. Keep iOS runs routed through `scripts/ios-run.sh` (preserves `APP_ENV` and config plugins; avoid clean prebuilds in normal edit loops). Check new source paths with `git check-ignore -v <path>` against root ignore rules (`data/`, `build/`, `bin/`).
+- Install SDK-aligned native packages with `pnpm exec expo install <package>` from `apps/mobile/`. Keep iOS runs routed through `scripts/ios-run.sh` and Android through `scripts/android-run.sh` (both re-apply `app.config.ts` before `expo run:*`; avoid clean prebuilds in normal edit loops). Check new source paths with `git check-ignore -v <path>` against root ignore rules (`data/`, `build/`, `bin/`).
 
 ## Behavioral Parity
 
@@ -14,7 +14,7 @@ These rules apply only to `apps/mobile/`, in addition to the [root instructions]
 
 ## UI Components
 
-- Inspect existing rows, pickers, forms, and domain visuals before adding components; prefer native iOS/RN APIs (`Alert.prompt`, `Alert.alert`, `ActionSheetIOS`, native date/media/document pickers, `Share.share`, `expo-haptics`), then RNR (`npx @react-native-reusables/cli@latest add <name>`), then inline composition. A new generic primitive in `components/ui/` requires ≥3 callers and no suitable native/RNR alternative.
+- Inspect existing rows, pickers, forms, and domain visuals before adding components; prefer platform-native RN APIs on each OS (`Alert.alert`, native date/media/document pickers, `Share.share`, `expo-haptics`; iOS also `ActionSheetIOS` / `headerSearchBarOptions`), route multi-option menus through `lib/action-sheet.ts`, then RNR (`npx @react-native-reusables/cli@latest add <name>`), then inline composition. A new generic primitive in `components/ui/` requires ≥3 callers and no suitable native/RNR alternative.
 - Screens have titles, tab bars have icons, secondary labels use type-aware helpers, and multiple trailing row elements stack vertically. Check long text, keyboard, safe areas, scrolling, and both themes.
 
 ### Theming model
@@ -38,4 +38,4 @@ These rules apply only to `apps/mobile/`, in addition to the [root instructions]
 
 ## Verification
 
-From the repository root: `pnpm --filter @multica/mobile typecheck && pnpm --filter @multica/mobile lint && pnpm --filter @multica/mobile test` (root frontend checks exclude mobile). Preserve `scripts/ios-run.test.sh` coverage when editing the native build wrapper, and report unavailable simulator/device or cross-client checks honestly.
+From the repository root: `pnpm --filter @multica/mobile typecheck && pnpm --filter @multica/mobile lint && pnpm --filter @multica/mobile test` (root frontend checks exclude mobile). Preserve `scripts/ios-run.test.sh` and `scripts/android-run.test.sh` when editing native build wrappers, and report unavailable emulator/device or cross-client checks honestly.
