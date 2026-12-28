@@ -11,6 +11,8 @@
     <string name="login_send_code">发送验证码</string>
     <string name="login_sending">发送中…</string>
     <string name="login_send_failed">验证码发送失败，请重试。</string>
+    <string name="login_server_url">服务器地址</string>
+    <string name="login_change_server">服务器：%1$s（点击切换）</string>
     <string name="error_network">无法连接 Multica，请检查网络后重试。</string>
 
     <string name="verify_title">输入验证码</string>

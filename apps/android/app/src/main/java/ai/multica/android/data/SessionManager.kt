@@ -3,6 +3,7 @@ package ai.multica.android.data
 import ai.multica.android.BuildConfig
 import ai.multica.android.data.api.ApiException
 import ai.multica.android.data.api.MulticaApiClient
+import ai.multica.android.data.model.MulticaJson
 import ai.multica.android.data.model.User
 import ai.multica.android.data.model.Workspace
 import ai.multica.android.data.realtime.MulticaWebSocketClient
@@ -51,9 +52,15 @@ class SessionManager(
     private val apiClient: MulticaApiClient,
     private val tokenStorage: TokenStorage,
     private val preferencesStorage: PreferencesStorage,
-    private val apiUrl: String = BuildConfig.API_URL,
+    private val defaultApiUrl: String = BuildConfig.API_URL,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val _apiUrl = MutableStateFlow(defaultApiUrl.trimEnd('/'))
+    val apiUrl: StateFlow<String> = _apiUrl.asStateFlow()
+
+    private val _lastEmail = MutableStateFlow("")
+    val lastEmail: StateFlow<String> = _lastEmail.asStateFlow()
 
     private val _authState = MutableStateFlow<AuthState>(AuthState.Loading)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
@@ -90,39 +97,69 @@ class SessionManager(
     suspend fun initialize() {
         _authState.value = AuthState.Loading
         _themeMode.value = ThemeMode.fromStorage(preferencesStorage.getThemeMode())
+        val savedApiUrl = preferencesStorage.getCustomApiUrl()
+        val effectiveUrl = savedApiUrl?.takeIf { it.isNotBlank() } ?: defaultApiUrl.trimEnd('/')
+        _apiUrl.value = effectiveUrl
+        apiClient.setApiUrl(effectiveUrl)
+        _lastEmail.value = preferencesStorage.getLastEmail().orEmpty()
+
         val token = withContext(Dispatchers.IO) { tokenStorage.getToken() }
         if (token.isNullOrBlank()) {
             _authState.value = AuthState.Unauthenticated
             return
         }
         apiClient.setToken(token)
+        val cachedUser = preferencesStorage.getCachedUserJson()?.let { raw ->
+            runCatching { MulticaJson.decodeFromString(User.serializer(), raw) }.getOrNull()
+        }
         try {
             val user = apiClient.getMe()
             if (user.id.isBlank()) {
                 handleUnauthorized()
                 return
             }
+            preferencesStorage.setCachedUserJson(MulticaJson.encodeToString(User.serializer(), user))
             _authState.value = AuthState.Authenticated(user)
             restoreWorkspace()
         } catch (e: ApiException) {
             if (e.status == 401) {
                 handleUnauthorized()
+            } else if (cachedUser != null) {
+                // Keep the user signed in on transient 5xx / server hiccups.
+                _authState.value = AuthState.Authenticated(cachedUser)
+                restoreWorkspace()
             } else {
-                // Keep the token on network / 5xx so the next launch can retry.
                 _authState.value = AuthState.Unauthenticated
             }
         } catch (_: Exception) {
-            _authState.value = AuthState.Unauthenticated
+            if (cachedUser != null) {
+                // Keep the user signed in on transient network errors.
+                _authState.value = AuthState.Authenticated(cachedUser)
+                restoreWorkspace()
+            } else {
+                _authState.value = AuthState.Unauthenticated
+            }
         }
     }
 
+    suspend fun setCustomApiUrl(url: String) {
+        val normalized = url.trim().trimEnd('/').ifBlank { defaultApiUrl.trimEnd('/') }
+        _apiUrl.value = normalized
+        apiClient.setApiUrl(normalized)
+        preferencesStorage.setCustomApiUrl(if (normalized == defaultApiUrl.trimEnd('/')) null else normalized)
+    }
+
     suspend fun sendCode(email: String) {
+        _lastEmail.value = email.trim()
+        preferencesStorage.setLastEmail(email.trim())
         apiClient.sendCode(email)
     }
 
     suspend fun verifyCode(email: String, code: String): User {
         val login = apiClient.verifyCode(email, code)
         withContext(Dispatchers.IO) { tokenStorage.setToken(login.token) }
+        preferencesStorage.setLastEmail(email.trim())
+        preferencesStorage.setCachedUserJson(MulticaJson.encodeToString(User.serializer(), login.user))
         apiClient.setToken(login.token)
         _authState.value = AuthState.Authenticated(login.user)
         restoreWorkspace()
@@ -132,6 +169,7 @@ class SessionManager(
     suspend fun logout() {
         teardownRealtime()
         withContext(Dispatchers.IO) { tokenStorage.clearToken() }
+        preferencesStorage.setCachedUserJson(null)
         apiClient.setToken(null)
         apiClient.setWorkspace(null, null)
         preferencesStorage.clearWorkspace()
@@ -205,7 +243,7 @@ class SessionManager(
         if (_authState.value !is AuthState.Authenticated) return
         teardownRealtime()
         val client = MulticaWebSocketClient(
-            apiUrl = apiUrl,
+            apiUrl = _apiUrl.value,
             workspaceSlug = workspace.slug,
             getToken = { apiClient.getToken() ?: token },
         )
@@ -235,6 +273,7 @@ class SessionManager(
     private suspend fun handleUnauthorized() {
         teardownRealtime()
         withContext(Dispatchers.IO) { tokenStorage.clearToken() }
+        preferencesStorage.setCachedUserJson(null)
         apiClient.setToken(null)
         apiClient.setWorkspace(null, null)
         _authState.value = AuthState.Unauthenticated

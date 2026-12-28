@@ -11,6 +11,8 @@
     <string name="login_send_code">Send Code</string>
     <string name="login_sending">Sending…</string>
     <string name="login_send_failed">Couldn\'t send the sign-in code. Try again.</string>
+    <string name="login_server_url">Server URL</string>
+    <string name="login_change_server">Server: %1$s (Change)</string>
     <string name="error_network">Can\'t reach Multica. Check your connection.</string>
 
     <string name="verify_title">Enter verification code</string>

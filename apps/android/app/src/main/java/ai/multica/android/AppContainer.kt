@@ -17,6 +17,6 @@ class AppContainer(context: Context) {
         apiClient = apiClient,
         tokenStorage = tokenStorage,
         preferencesStorage = preferencesStorage,
-        apiUrl = BuildConfig.API_URL,
+        defaultApiUrl = BuildConfig.API_URL,
     )
 }

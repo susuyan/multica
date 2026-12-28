@@ -13,15 +13,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,15 +33,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import java.io.IOException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 private fun userFacingError(error: Exception, network: String, fallback: String): String {
     if (error is ApiException) return error.message ?: fallback
@@ -58,12 +64,26 @@ fun LoginScreen(
     session: SessionManager,
     onCodeSent: (String) -> Unit,
 ) {
-    var email by remember { mutableStateOf("") }
+    val savedEmail by session.lastEmail.collectAsState()
+    val currentApiUrl by session.apiUrl.collectAsState()
+
+    var email by remember(savedEmail) { mutableStateOf(savedEmail) }
+    var serverUrl by remember(currentApiUrl) { mutableStateOf(currentApiUrl) }
+    var showServerField by remember { mutableStateOf(false) }
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     val networkError = stringResource(R.string.error_network)
     val sendFailed = stringResource(R.string.login_send_failed)
+
+    LaunchedEffect(Unit) {
+        delay(200)
+        runCatching { focusRequester.requestFocus() }
+        keyboard?.show()
+    }
 
     fun submit() {
         val trimmed = email.trim()
@@ -72,6 +92,9 @@ fun LoginScreen(
         error = null
         scope.launch {
             try {
+                if (serverUrl.trim().isNotEmpty() && serverUrl.trim() != currentApiUrl) {
+                    session.setCustomApiUrl(serverUrl)
+                }
                 session.sendCode(trimmed)
                 onCodeSent(trimmed)
             } catch (e: Exception) {
@@ -87,6 +110,7 @@ fun LoginScreen(
             .fillMaxSize()
             .systemBarsPadding()
             .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -104,7 +128,9 @@ fun LoginScreen(
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
             placeholder = { Text(stringResource(R.string.login_email_placeholder)) },
             singleLine = true,
             shape = RoundedCornerShape(8.dp),
@@ -112,6 +138,20 @@ fun LoginScreen(
             keyboardActions = KeyboardActions(onSend = { submit() }),
             enabled = !submitting,
         )
+        if (showServerField) {
+            Spacer(Modifier.height(12.dp))
+            OutlinedTextField(
+                value = serverUrl,
+                onValueChange = { serverUrl = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.login_server_url)) },
+                placeholder = { Text("https://api.multica.ai") },
+                singleLine = true,
+                shape = RoundedCornerShape(8.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                enabled = !submitting,
+            )
+        }
         if (error != null) {
             Spacer(Modifier.height(8.dp))
             Text(error!!, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
@@ -122,6 +162,15 @@ fun LoginScreen(
             onClick = { submit() },
             enabled = !submitting && email.trim().isNotEmpty(),
         )
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = { showServerField = !showServerField }, enabled = !submitting) {
+            Text(
+                if (showServerField) currentApiUrl
+                else stringResource(R.string.login_change_server, currentApiUrl.removePrefix("https://").removePrefix("http://")),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -135,9 +184,17 @@ fun VerifyScreen(
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var cooldown by remember { mutableIntStateOf(60) }
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     val networkError = stringResource(R.string.error_network)
     val verifyFailed = stringResource(R.string.verify_failed)
+
+    LaunchedEffect(Unit) {
+        delay(200)
+        runCatching { focusRequester.requestFocus() }
+        keyboard?.show()
+    }
 
     LaunchedEffect(cooldown) {
         if (cooldown <= 0) return@LaunchedEffect
@@ -165,6 +222,7 @@ fun VerifyScreen(
             .fillMaxSize()
             .systemBarsPadding()
             .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -180,7 +238,9 @@ fun VerifyScreen(
                 code = next
                 if (next.length == 6) submit(next)
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
             singleLine = true,
             shape = RoundedCornerShape(8.dp),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),

@@ -80,9 +80,12 @@ class ApiException(
 ) : Exception(message)
 
 class MulticaApiClient(
-    private val apiUrl: String,
+    apiUrl: String,
     private val http: OkHttpClient = defaultClient(),
 ) {
+    @Volatile
+    private var apiUrl: String = apiUrl.trimEnd('/')
+
     @Volatile
     private var token: String? = null
 
@@ -94,6 +97,12 @@ class MulticaApiClient(
 
     @Volatile
     var onUnauthorized: (() -> Unit)? = null
+
+    fun setApiUrl(url: String) {
+        apiUrl = url.trim().trimEnd('/')
+    }
+
+    fun getApiUrl(): String = apiUrl
 
     fun setToken(token: String?) {
         this.token = token

@@ -25,11 +25,11 @@ class EncryptedTokenStorage(context: Context) : TokenStorage {
     override fun getToken(): String? = prefs.getString(KEY_AUTH_TOKEN, null)
 
     override fun setToken(token: String) {
-        prefs.edit().putString(KEY_AUTH_TOKEN, token).apply()
+        prefs.edit().putString(KEY_AUTH_TOKEN, token).commit()
     }
 
     override fun clearToken() {
-        prefs.edit().remove(KEY_AUTH_TOKEN).apply()
+        prefs.edit().remove(KEY_AUTH_TOKEN).commit()
     }
 
     companion object {
@@ -68,11 +68,37 @@ class PreferencesStorage(context: Context) {
     val workspaceId: Flow<String?> = dataStore.data.map { it[KEY_WORKSPACE_ID] }
     val themeMode: Flow<String> = dataStore.data.map { it[KEY_THEME_MODE] ?: THEME_SYSTEM }
     val lastChatSessionId: Flow<String?> = dataStore.data.map { it[KEY_LAST_CHAT_SESSION_ID] }
+    val customApiUrl: Flow<String?> = dataStore.data.map { it[KEY_CUSTOM_API_URL] }
+    val lastEmail: Flow<String?> = dataStore.data.map { it[KEY_LAST_EMAIL] }
+    val cachedUserJson: Flow<String?> = dataStore.data.map { it[KEY_CACHED_USER_JSON] }
 
     suspend fun getWorkspaceSlug(): String? = workspaceSlug.first()
     suspend fun getWorkspaceId(): String? = workspaceId.first()
     suspend fun getThemeMode(): String = themeMode.first()
     suspend fun getLastChatSessionId(): String? = lastChatSessionId.first()
+    suspend fun getCustomApiUrl(): String? = customApiUrl.first()
+    suspend fun getLastEmail(): String? = lastEmail.first()
+    suspend fun getCachedUserJson(): String? = cachedUserJson.first()
+
+    suspend fun setCustomApiUrl(url: String?) {
+        dataStore.edit { prefs ->
+            val trimmed = url?.trim()?.trimEnd('/')
+            if (trimmed.isNullOrBlank()) prefs.remove(KEY_CUSTOM_API_URL) else prefs[KEY_CUSTOM_API_URL] = trimmed
+        }
+    }
+
+    suspend fun setLastEmail(email: String?) {
+        dataStore.edit { prefs ->
+            val trimmed = email?.trim()
+            if (trimmed.isNullOrBlank()) prefs.remove(KEY_LAST_EMAIL) else prefs[KEY_LAST_EMAIL] = trimmed
+        }
+    }
+
+    suspend fun setCachedUserJson(json: String?) {
+        dataStore.edit { prefs ->
+            if (json.isNullOrBlank()) prefs.remove(KEY_CACHED_USER_JSON) else prefs[KEY_CACHED_USER_JSON] = json
+        }
+    }
 
     suspend fun setWorkspace(slug: String?, id: String?) {
         dataStore.edit { prefs ->
@@ -116,5 +142,8 @@ class PreferencesStorage(context: Context) {
         private val KEY_WORKSPACE_ID = stringPreferencesKey("workspace_id")
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_LAST_CHAT_SESSION_ID = stringPreferencesKey("last_chat_session_id")
+        private val KEY_CUSTOM_API_URL = stringPreferencesKey("custom_api_url")
+        private val KEY_LAST_EMAIL = stringPreferencesKey("last_email")
+        private val KEY_CACHED_USER_JSON = stringPreferencesKey("cached_user_json")
     }
 }
