@@ -93,3 +93,6 @@ perf-report/
 venv/
 # The production example is a tracked template; `.env*` above would hide it.
 !apps/mobile/.env.production.example
+
+# Android app source packages may use `data/` without being ignored by the root rule.
+!apps/android/app/src/**

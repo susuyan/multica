@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_inbox">收件匣</string>
+    <string name="tab_my_issues">我的任務</string>
+    <string name="tab_chat">對話</string>
+    <string name="tab_more">更多</string>
+
+    <string name="login_title">登入 Multica</string>
+    <string name="login_subtitle">輸入電子郵件，我們會傳送驗證碼。</string>
+    <string name="login_email_placeholder">you@company.com</string>
+    <string name="login_send_code">傳送驗證碼</string>
+    <string name="login_sending">傳送中…</string>
+    <string name="login_send_failed">驗證碼傳送失敗，請重試。</string>
+    <string name="error_network">無法連線 Multica，請檢查網路後重試。</string>
+
+    <string name="verify_title">輸入驗證碼</string>
+    <string name="verify_sent_to">已傳送 6 位數驗證碼至 %1$s</string>
+    <string name="verify_button">驗證並登入</string>
+    <string name="verify_verifying">驗證中…</string>
+    <string name="verify_resend">重新傳送驗證碼</string>
+    <string name="verify_resend_in">%1$d 秒後可重新傳送</string>
+    <string name="verify_change_email">更換電子郵件</string>
+    <string name="verify_failed">驗證失敗，請重試。</string>
+
+    <string name="workspace_signed_in_as">目前登入帳號</string>
+    <string name="workspace_select_title">選擇工作區</string>
+    <string name="workspace_empty">此帳號目前沒有可用的工作區。</string>
+    <string name="workspace_switch">切換工作區</string>
+    <string name="workspace_switch_confirm">確定要切換至 %1$s 嗎？</string>
+
+    <string name="more_pinned">釘選</string>
+    <string name="more_issues">全部任務</string>
+    <string name="more_projects">專案</string>
+    <string name="more_agents">智能體</string>
+    <string name="more_settings">設定</string>
+
+    <string name="action_retry">重試</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_save">儲存</string>
+    <string name="action_create">建立</string>
+    <string name="action_delete">刪除</string>
+    <string name="action_edit">編輯</string>
+    <string name="action_sign_out">登出</string>
+    <string name="action_search">搜尋</string>
+    <string name="action_send">傳送</string>
+
+    <string name="inbox_empty">收件匣是空的</string>
+    <string name="inbox_mark_all_read">全部標為已讀</string>
+    <string name="inbox_archive_all_read">封存已讀</string>
+    <string name="inbox_archive_completed">封存已完成</string>
+    <string name="inbox_archive_all">全部封存</string>
+
+    <string name="issues_assigned">我負責的</string>
+    <string name="issues_created">我建立的</string>
+    <string name="issues_agents">智能體</string>
+    <string name="issues_empty">暫無任務</string>
+    <string name="issue_activity">動態</string>
+    <string name="issue_comment_placeholder">寫評論</string>
+    <string name="issue_not_found">任務不存在</string>
+    <string name="issue_new">新增任務</string>
+    <string name="issue_title">標題</string>
+    <string name="issue_description">描述</string>
+    <string name="issue_creating">建立中…</string>
+
+    <string name="status_backlog">待規劃</string>
+    <string name="status_todo">待辦</string>
+    <string name="status_in_progress">進行中</string>
+    <string name="status_in_review">審核中</string>
+    <string name="status_done">已完成</string>
+    <string name="status_blocked">已阻塞</string>
+    <string name="status_cancelled">已取消</string>
+    <string name="activity_created">建立了任務</string>
+    <string name="activity_label_added">新增了標籤</string>
+    <string name="activity_label_removed">移除了標籤</string>
+    <string name="activity_commented">發表了評論</string>
+
+    <string name="chat_empty">選擇一個智能體開始對話</string>
+    <string name="chat_new">新對話 · %1$s</string>
+    <string name="chat_untitled">對話</string>
+    <string name="chat_message_placeholder">輸入訊息</string>
+
+    <string name="search_placeholder">搜尋任務</string>
+    <string name="search_hint">輸入關鍵字開始搜尋</string>
+    <string name="search_empty">沒有結果</string>
+
+    <string name="pins_empty">暫無釘選</string>
+    <string name="projects_empty">暫無專案</string>
+    <string name="project_fallback">專案</string>
+    <string name="project_not_found">專案不存在</string>
+    <string name="agents_empty">暫無智能體</string>
+    <string name="settings_workspace">工作區：%1$s</string>
+    <string name="settings_appearance">外觀</string>
+    <string name="theme_system">跟隨系統</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_dark">深色</string>
+</resources>
