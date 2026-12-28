@@ -24,7 +24,9 @@ export default function IssueAssigneePickerRoute() {
   const { isParked, labelOf } = useIssueStatuses();
   const { getName } = useActorLookup();
   const updateIssue = useUpdateIssue(id);
-  const query = useNativeSearchBar(t("picker.search_people"), { autoFocus: true });
+  const { query, SearchHeader } = useNativeSearchBar(t("picker.search_people"), {
+    autoFocus: true,
+  });
 
   const value =
     issue?.assignee_type && issue?.assignee_id
@@ -32,7 +34,9 @@ export default function IssueAssigneePickerRoute() {
       : null;
 
   return (
-    <AssigneePickerBody
+    <>
+      <SearchHeader />
+      <AssigneePickerBody
       value={value}
       query={query}
       onChange={(next) => {
@@ -83,5 +87,6 @@ export default function IssueAssigneePickerRoute() {
         router.back();
       }}
     />
+    </>
   );
 }

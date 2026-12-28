@@ -49,6 +49,7 @@ import {
 import { queuedChatMessages } from "@/lib/chat-queued-messages";
 import { sendFailureMessage } from "@/lib/dispatch-reason";
 import { useT } from "@/lib/i18n";
+import { keyboardAvoidingBehavior } from "@/lib/keyboard-avoiding";
 import { isAgentRuntimeBound } from "@/lib/is-agent-runtime-bound";
 import {
   isProjectUserQueuedTask,
@@ -323,7 +324,7 @@ export function ProjectChatView({ project, sessionId }: Props) {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={keyboardAvoidingBehavior()}
       keyboardVerticalOffset={
         Platform.OS === "ios" ? insets.top + IOS_NAV_HEADER_HEIGHT : 0
       }

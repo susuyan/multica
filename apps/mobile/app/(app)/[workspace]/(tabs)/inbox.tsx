@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
+import { showActionSheetWithOptions } from "@/lib/action-sheet";
 import {
-  ActionSheetIOS,
   Alert,
   FlatList,
   View,
@@ -75,7 +75,7 @@ export default function Inbox() {
       t("actions.archive_completed"),
       t("actions.archive_all"),
     ];
-    ActionSheetIOS.showActionSheetWithOptions(
+    showActionSheetWithOptions(
       {
         options,
         cancelButtonIndex: 0,

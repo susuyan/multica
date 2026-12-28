@@ -26,7 +26,9 @@ export default function IssueLabelPickerRoute() {
   const attachLabel = useAttachLabel(id);
   const detachLabel = useDetachLabel(id);
   const createLabel = useCreateLabel();
-  const query = useNativeSearchBar(t("picker.search_labels"), { autoFocus: true });
+  const { query, SearchHeader } = useNativeSearchBar(t("picker.search_labels"), {
+    autoFocus: true,
+  });
 
   // Synchronous lock to prevent double-submit on rapid taps on the Create
   // row before React state updates — mirrors web's `creatingRef` pattern in
@@ -36,7 +38,9 @@ export default function IssueLabelPickerRoute() {
   const attached = issue?.labels ?? [];
 
   return (
-    <LabelPickerBody
+    <>
+      <SearchHeader />
+      <LabelPickerBody
       attached={attached}
       query={query}
       onAttach={(label) => attachLabel.mutate({ label })}
@@ -57,5 +61,6 @@ export default function IssueLabelPickerRoute() {
         );
       }}
     />
+    </>
   );
 }

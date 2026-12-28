@@ -27,12 +27,14 @@ describe("iOS scene lifecycle configuration", () => {
   });
 
   it.each([
-    [undefined, "Multica (Dev)", "ai.multica.mobile.dev"],
-    ["development", "Multica (Dev)", "ai.multica.mobile.dev"],
-    ["staging", "Multica (Staging)", "ai.multica.mobile.staging"],
-    ["production", "Multica", "ai.multica.mobile"],
-  ])("enables scene support for %s without changing app identity", (env, name, bundleIdentifier) => {
-    vi.stubEnv("APP_ENV", env);
+    [undefined, "Multica (Dev)", "ai.multica.mobile.dev", "ai.multica.mobile.dev"],
+    ["development", "Multica (Dev)", "ai.multica.mobile.dev", "ai.multica.mobile.dev"],
+    ["staging", "Multica (Staging)", "ai.multica.mobile.staging", "ai.multica.mobile.staging"],
+    ["production", "Multica", "ai.multica.mobile", "ai.multica.mobile"],
+  ])(
+    "enables scene support for %s without changing app identity",
+    (env, name, bundleIdentifier, androidPackage) => {
+      vi.stubEnv("APP_ENV", env);
     vi.stubEnv("EXPO_BUNDLE_IDENTIFIER_DEV", undefined);
     vi.stubEnv("EXPO_BUNDLE_IDENTIFIER_STAGING", undefined);
     vi.stubEnv("EXPO_BUNDLE_IDENTIFIER_PROD", undefined);
@@ -40,6 +42,7 @@ describe("iOS scene lifecycle configuration", () => {
 
     expect(config.name).toBe(name);
     expect(config.ios?.bundleIdentifier).toBe(bundleIdentifier);
+    expect(config.android?.package).toBe(androidPackage);
     expect(config.scheme).toBe("multica");
     expect(config.plugins).toContainEqual([
       "expo-build-properties",

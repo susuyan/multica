@@ -39,7 +39,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
-  Platform,
   View,
 } from "react-native";
 import { router, useFocusEffect, useIsFocused } from "expo-router";
@@ -89,6 +88,7 @@ import { queuedChatMessages } from "@/lib/chat-queued-messages";
 import { chatSessionDisplayTitle } from "@/lib/chat-session-title";
 import { sendFailureMessage } from "@/lib/dispatch-reason";
 import { useT } from "@/lib/i18n";
+import { keyboardAvoidingBehavior } from "@/lib/keyboard-avoiding";
 import { useAgentPresence } from "@/lib/use-agent-presence";
 import { Header } from "@/components/ui/header";
 import { ChatTitleButton } from "@/components/chat/chat-title-button";
@@ -519,7 +519,7 @@ export default function ChatTab() {
       />
       {availability === "none" ? <NoAgentBanner /> : null}
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={keyboardAvoidingBehavior()}
         className="flex-1"
       >
         <ChatMessageList
