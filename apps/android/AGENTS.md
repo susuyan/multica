@@ -25,4 +25,4 @@ CI: `.github/workflows/android-release.yml` on changes under `apps/android/**`.
 
 ## UX Direction
 
-Prefer Android-native patterns: `ModalBottomSheet`, `DropdownMenu`, `PullToRefreshBox`, predictive back, `imePadding` for composers, swipe-to-reveal (tap to confirm destructive actions — match mobile semantics). Keep EN / zh-Hans / zh-TW strings in sync when adding user-visible copy.
+Prefer Android-native patterns: `ModalBottomSheet`, `DropdownMenu`, `PullToRefreshBox`, predictive back, `imePadding` for composers, swipe-to-reveal (tap to confirm destructive actions — match mobile semantics). Main tabs use `FloatingTabBar` (iOS-style detached capsule) in `ui/components/FloatingTabBar.kt`. Keep EN / zh-Hans / zh-TW strings in sync when adding user-visible copy.
